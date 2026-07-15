@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lingua — учи язык в разговоре с ИИ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12203D;
+  --ink-2:#1B2C4F;
+  --panel:#1F3157;
+  --paper:#F5F1E6;
+  --paper-dim:#C9CBD8;
+  --gold:#E3B23C;
+  --gold-dim:#8A6E28;
+  --coral:#E4572E;
+  --line: rgba(245,241,230,0.14);
+  --line-strong: rgba(245,241,230,0.28);
+  --radius: 14px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--paper);
+  font-family:'IBM Plex Sans',sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:'Fraunces',serif; font-weight:500; margin:0; color:var(--paper);}
+.phon{font-family:'IBM Plex Mono',monospace; color:var(--gold); font-weight:400;}
+.tag{font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.06em; color:var(--paper-dim); text-transform:lowercase;}
+a{color:inherit;}
+.wrap{max-width:1080px; margin:0 auto; padding:0 28px;}
+section{padding:96px 0;}
+img{max-width:100%;}
+
+header{position:sticky; top:0; z-index:50; background:rgba(18,32,61,0.88); backdrop-filter:blur(8px); border-bottom:1px solid var(--line);}
+header .wrap{display:flex; align-items:center; justify-content:space-between; padding-top:18px; padding-bottom:18px;}
+.logo{display:flex; align-items:baseline; gap:8px;}
+.logo b{font-family:'Fraunces',serif; font-size:20px; font-weight:600;}
+.logo span{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--gold);}
+nav{display:flex; gap:28px; align-items:center;}
+nav a{font-size:14px; color:var(--paper-dim); text-decoration:none;}
+nav a:hover{color:var(--paper);}
+.btn{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:11px 20px; border-radius:100px; font-size:14px; font-weight:500;
+  text-decoration:none; cursor:pointer; border:1px solid var(--line-strong);
+  background:transparent; color:var(--paper); font-family:'IBM Plex Sans',sans-serif;
+  transition:.15s ease;
+}
+.btn:hover{border-color:var(--gold); color:var(--gold);}
+.btn.solid{background:var(--gold); color:var(--ink); border-color:var(--gold); font-weight:600;}
+.btn.solid:hover{background:#f0c25c; color:var(--ink);}
+.btn:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible{
+  outline:2px solid var(--gold); outline-offset:2px;
+}
+
+.entry-label{margin-bottom:18px;}
+.entry-label .word{font-family:'Fraunces',serif; font-style:italic; font-size:15px; color:var(--paper);}
+.entry-label .pos{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--paper-dim); margin:0 8px;}
+.entry-label .def{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--gold);}
+
+.hero{padding-top:76px; padding-bottom:70px;}
+.hero-grid{display:grid; grid-template-columns:1.05fr 0.95fr; gap:56px; align-items:start;}
+.hero h1{font-size:52px; line-height:1.08; letter-spacing:-.01em;}
+.hero h1 .accent{color:var(--gold); font-style:italic;}
+.hero p.lede{font-size:17px; color:var(--paper-dim); max-width:46ch; margin-top:22px;}
+.hero-cta{display:flex; gap:14px; margin-top:32px; flex-wrap:wrap;}
+.stats{display:flex; gap:36px; margin-top:48px; padding-top:28px; border-top:1px solid var(--line);}
+.stat b{display:block; font-family:'Fraunces',serif; font-size:26px; color:var(--gold);}
+.stat span{font-size:12px; color:var(--paper-dim);}
+
+.hero-card{
+  background:var(--panel); border:1px solid var(--line-strong); border-radius:var(--radius);
+  padding:28px;
+}
+
+.steps{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:44px;}
+.step{border-top:1px solid var(--line-strong); padding-top:18px;}
+.step .n{font-family:'IBM Plex Mono',monospace; color:var(--gold); font-size:13px;}
+.step h3{font-size:19px; margin-top:10px;}
+.step p{color:var(--paper-dim); font-size:14.5px; margin-top:8px;}
+
+.lang-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:40px;}
+.lang-card{
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px;
+  cursor:pointer; text-align:left; font-family:'IBM Plex Sans',sans-serif; color:var(--paper);
+  transition:.15s ease;
+}
+.lang-card:hover, .lang-card.active{border-color:var(--gold); background:var(--ink-2);}
+.lang-card b{font-family:'Fraunces',serif; font-size:17px; display:block;}
+.lang-card span{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--gold-dim); display:block; margin-top:4px;}
+.lang-card.active span{color:var(--gold);}
+
+.price-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:20px; margin-top:44px;}
+.price-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:28px;}
+.price-card.featured{border:2px solid var(--gold);}
+.price-badge{display:inline-block; background:rgba(227,178,60,0.15); color:var(--gold); font-size:11px; font-family:'IBM Plex Mono',monospace; padding:4px 10px; border-radius:100px; margin-bottom:14px;}
+.price-card h3{font-size:20px;}
+.price{font-family:'Fraunces',serif; font-size:36px; color:var(--paper); margin:14px 0 4px;}
+.price span{font-size:14px; color:var(--paper-dim); font-family:'IBM Plex Sans',sans-serif;}
+.price-card ul{list-style:none; padding:0; margin:22px 0; display:flex; flex-direction:column; gap:10px;}
+.price-card li{font-size:14px; color:var(--paper-dim); padding-left:20px; position:relative;}
+.price-card li::before{content:"—"; position:absolute; left:0; color:var(--gold);}
+
+.cards-scroll{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:44px;}
+.postcard{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:24px; position:relative;}
+.postcard::before{content:""; position:absolute; top:16px; right:16px; width:26px; height:26px; border:1px dashed var(--gold-dim); border-radius:50%;}
+.postcard p{font-family:'Fraunces',serif; font-style:italic; font-size:16px; color:var(--paper);}
+.postcard .who{margin-top:16px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--paper-dim);}
+
+.cta-block{background:var(--panel); border-radius:20px; padding:56px; text-align:center; border:1px solid var(--line-strong);}
+.cta-block h2{font-size:32px;}
+.cta-block p{color:var(--paper-dim); margin-top:12px; max-width:50ch; margin-left:auto; margin-right:auto;}
+
+footer{padding:40px 0; border-top:1px solid var(--line);}
+footer .wrap{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;}
+footer p{font-size:12.5px; color:var(--paper-dim); margin:0;}
+
+/* subscription gate */
+#gate{
+  position:fixed; inset:0; z-index:200; background:var(--ink);
+  display:flex; align-items:center; justify-content:center; padding:28px;
+  overflow-y:auto;
+}
+#gate.hidden{display:none;}
+.gate-box{max-width:820px; width:100%; padding:20px 0;}
+.gate-box .entry-label{justify-content:center; display:flex;}
+.gate-box h1{font-size:34px; text-align:center;}
+.gate-box p.lede{text-align:center; margin:14px auto 0; color:var(--paper-dim); max-width:52ch;}
+.gate-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:16px; margin-top:40px;}
+.gate-card{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:24px; text-align:left; cursor:pointer; color:var(--paper); font-family:'IBM Plex Sans',sans-serif;
+  transition:.15s ease; display:flex; flex-direction:column;
+}
+.gate-card:hover{border-color:var(--gold);}
+.gate-card.featured{border:2px solid var(--gold);}
+.gate-card .price{font-size:28px; margin:10px 0 2px;}
+.gate-card ul{list-style:none; padding:0; margin:16px 0 20px; display:flex; flex-direction:column; gap:8px; flex:1;}
+.gate-card li{font-size:13px; color:var(--paper-dim); padding-left:18px; position:relative;}
+.gate-card li::before{content:"—"; position:absolute; left:0; color:var(--gold);}
+.plan-badge{
+  display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--paper-dim);
+  font-family:'IBM Plex Mono',monospace;
+}
+.plan-badge button{background:none; border:none; color:var(--gold); text-decoration:underline; cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:12.5px; padding:0;}
+
+.gate-grid-4{grid-template-columns:repeat(4,1fr);}
+.gate-card-sm{padding:16px; text-align:left;}
+.gate-card-sm b{font-family:'Fraunces',serif; font-size:16px; display:block;}
+.gate-card-sm span{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--paper-dim); display:block; margin-top:4px;}
+.gate-card-sm.active{border-color:var(--gold); background:var(--ink-2);}
+.gate-card-sm.active span{color:var(--gold);}
+.level-row{display:flex; gap:10px; margin-top:22px; flex-wrap:wrap;}
+.level-btn.active{border-color:var(--gold); color:var(--gold); background:rgba(227,178,60,0.1);}
+.gate-next{margin-top:28px;}
+.gate-next:disabled{opacity:.4; cursor:not-allowed;}
+.gate-next:disabled:hover{border-color:var(--line-strong); color:var(--paper);}
+
+/* embedded lesson view (replaces separate chat page) */
+#lessonView{
+  position:fixed; inset:0; z-index:150; background:var(--ink);
+  display:none; flex-direction:column;
+}
+#lessonView.active{display:flex;}
+
+/* account view */
+#accountView{
+  position:fixed; inset:0; z-index:180; background:var(--ink);
+  display:none; overflow-y:auto;
+}
+#accountView.active{display:block;}
+.account-shell{max-width:720px; padding-top:36px; padding-bottom:60px;}
+.account-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:36px;}
+
+.auth-tabs{display:flex; gap:10px; margin-top:28px; margin-bottom:22px;}
+.auth-tab{
+  background:none; border:1px solid var(--line); color:var(--paper-dim); border-radius:100px;
+  padding:9px 18px; font-size:14px; cursor:pointer; font-family:'IBM Plex Sans',sans-serif;
+}
+.auth-tab.active{border-color:var(--gold); color:var(--gold);}
+.auth-form{display:flex; flex-direction:column; gap:12px; max-width:360px;}
+.auth-form input{
+  background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  padding:12px 14px; color:var(--paper); font-family:'IBM Plex Sans',sans-serif; font-size:14px;
+}
+.auth-error{color:var(--coral); font-size:13px; min-height:18px;}
+
+.profile-top{display:flex; align-items:center; gap:24px; margin-top:28px; flex-wrap:wrap;}
+.level-badge, .streak-badge{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:var(--panel); border:1px solid var(--line-strong); border-radius:var(--radius);
+  padding:16px 22px; min-width:90px;
+}
+.level-badge span, .streak-badge span{font-family:'Fraunces',serif; font-size:28px; color:var(--gold);}
+.level-badge small, .streak-badge small{font-size:11px; color:var(--paper-dim); margin-top:4px; text-align:center;}
+.xp-block{flex:1; min-width:200px;}
+.xp-bar-track{background:var(--panel); border:1px solid var(--line); border-radius:100px; height:16px; overflow:hidden;}
+.xp-bar-fill{background:var(--gold); height:100%; width:0%; transition:width .4s ease;}
+.xp-label{font-size:12px; color:var(--paper-dim); margin-top:8px; font-family:'IBM Plex Mono',monospace;}
+
+.profile-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:32px;}
+.pstat{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; text-align:center;}
+.pstat b{display:block; font-family:'Fraunces',serif; font-size:24px; color:var(--gold);}
+.pstat span{font-size:11.5px; color:var(--paper-dim); display:block; margin-top:6px;}
+
+.achv-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; margin-top:18px;}
+.achv-card{
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px;
+  opacity:.4; filter:grayscale(1);
+}
+.achv-card.unlocked{opacity:1; filter:none; border-color:var(--gold);}
+.achv-card b{font-family:'Fraunces',serif; font-size:15px; display:block; color:var(--paper);}
+.achv-card span{font-size:12px; color:var(--paper-dim); display:block; margin-top:4px;}
+
+.achv-toast{
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--panel); border:1px solid var(--gold); border-radius:12px; padding:14px 20px;
+  font-size:13.5px; color:var(--paper); z-index:300; opacity:0; transition:.3s ease; pointer-events:none;
+  max-width:90vw;
+}
+.achv-toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+@media (max-width:640px){
+  .profile-top{flex-direction:column; align-items:stretch;}
+  .profile-stats{grid-template-columns:1fr;}
+}
+.chat-header{border-bottom:1px solid var(--line); background:var(--ink);}
+.chat-header-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:14px; padding-bottom:14px;}
+.lesson-meta{
+  display:flex; gap:10px; flex-wrap:wrap; justify-content:center; flex:1;
+  font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--paper-dim);
+}
+.lesson-meta span{background:var(--panel); border:1px solid var(--line); border-radius:100px; padding:5px 12px;}
+.chat-main{flex:1; overflow:hidden; display:flex; justify-content:center; padding:24px 20px;}
+.chat-shell{
+  width:100%; max-width:760px; display:flex; flex-direction:column;
+  background:var(--panel); border:1px solid var(--line-strong); border-radius:var(--radius);
+  padding:20px; overflow:hidden;
+}
+.demo-messages{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:14px; padding:6px 4px; scrollbar-width:thin;}
+.msg{max-width:80%; padding:12px 16px; border-radius:16px; font-size:15px; line-height:1.55;}
+.msg.ai{align-self:flex-start; background:var(--ink-2); border:1px solid var(--line); border-bottom-left-radius:4px;}
+.msg.user{align-self:flex-end; background:var(--gold); color:var(--ink); border-bottom-right-radius:4px; font-weight:500;}
+.msg.err{align-self:flex-start; background:rgba(228,87,46,0.15); border:1px solid var(--coral); color:#F3C9BA; font-family:'IBM Plex Mono',monospace; font-size:12.5px;}
+.typing{align-self:flex-start; display:flex; gap:4px; padding:14px 16px;}
+.typing i{width:6px; height:6px; border-radius:50%; background:var(--paper-dim); display:inline-block; animation:blink 1.2s infinite ease-in-out;}
+.typing i:nth-child(2){animation-delay:.2s;} .typing i:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.25;} 40%{opacity:1;}}
+.demo-input{display:flex; gap:8px; margin-top:16px;}
+.demo-input input{
+  flex:1; background:var(--ink-2); border:1px solid var(--line); border-radius:100px;
+  padding:13px 18px; color:var(--paper); font-family:'IBM Plex Sans',sans-serif; font-size:15px;
+}
+.demo-input input::placeholder{color:var(--paper-dim);}
+.demo-input button{
+  background:var(--gold); border:none; color:var(--ink); border-radius:100px; padding:0 24px;
+  font-weight:600; font-size:14px; cursor:pointer; font-family:'IBM Plex Sans',sans-serif;
+}
+.demo-input button:disabled{opacity:.5; cursor:default;}
+.limit-banner{
+  background:rgba(228,87,46,0.12); border:1px solid var(--coral); border-radius:10px;
+  padding:12px 14px; font-size:13px; color:#F3C9BA; margin-top:12px; display:none;
+}
+.limit-banner.show{display:block;}
+.limit-banner a{color:var(--gold); text-decoration:underline; cursor:pointer;}
+@media (max-width:640px){
+  .lesson-meta{display:none;}
+  .chat-main{padding:14px;}
+  .chat-shell{padding:14px;}
+}
+
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;}
+  .hero h1{font-size:38px;}
+  .steps, .lang-grid, .cards-scroll{grid-template-columns:1fr 1fr;}
+  section{padding:64px 0;}
+  .cta-block{padding:36px 22px;}
+  nav{display:none;}
+}
+@media (max-width:520px){
+  .steps, .lang-grid, .cards-scroll{grid-template-columns:1fr;}
+  .gate-grid, .price-grid{grid-template-columns:1fr 1fr;}
+  .hero h1{font-size:32px;}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="wrap gate-box">
+
+    <div class="gate-step" data-step="1">
+      <div class="entry-label">
+        <span class="word">шаг 1 из 4</span><span class="pos">тариф</span><span class="def">— выбери, прежде чем начать</span>
+      </div>
+      <h1>С какого тарифа начнём?</h1>
+      <p class="lede">Free — без оплаты, сразу к занятию. Остальные откроют оплату через ЮMoney.</p>
+      <div class="gate-grid">
+        <div class="gate-card" data-plan="free">
+          <span class="price-badge">Free</span>
+          <div class="price">0 ₽</div>
+          <ul>
+            <li>10 сообщений в день</li>
+            <li>1 язык или предмет на выбор</li>
+            <li>Базовые поправки</li>
+          </ul>
+          <span class="btn" style="justify-content:center;">Начать бесплатно</span>
+        </div>
+        <div class="gate-card" data-plan="test" style="border-style:dashed;">
+          <span class="price-badge">Тест</span>
+          <div class="price">10 ₽<span style="font-size:13px;color:var(--paper-dim);"> / разово</span></div>
+          <ul>
+            <li>15 сообщений</li>
+            <li>Проверка оплаты ЮMoney</li>
+            <li>Расширенный режим ИИ</li>
+          </ul>
+          <span class="btn" style="justify-content:center;">Оплатить 10 ₽</span>
+        </div>
+        <div class="gate-card" data-plan="lite">
+          <span class="price-badge">Lite</span>
+          <div class="price">199 ₽<span style="font-size:13px;color:var(--paper-dim);"> / мес</span></div>
+          <ul>
+            <li>60 сообщений в день</li>
+            <li>Все языки и предметы</li>
+            <li>Базовые поправки</li>
+          </ul>
+          <span class="btn" style="justify-content:center;">Оплатить через ЮMoney</span>
+        </div>
+        <div class="gate-card" data-plan="plus">
+          <span class="price-badge">Plus</span>
+          <div class="price">239 ₽<span style="font-size:13px;color:var(--paper-dim);"> / мес</span></div>
+          <ul>
+            <li>150 сообщений в день</li>
+            <li>Все языки и предметы</li>
+            <li>ИИ отвечает подробнее и вдумчивее</li>
+          </ul>
+          <span class="btn" style="justify-content:center;">Оплатить через ЮMoney</span>
+        </div>
+        <div class="gate-card featured" data-plan="pro">
+          <span class="price-badge">Pro</span>
+          <div class="price">590 ₽<span style="font-size:13px;color:var(--paper-dim);"> / мес</span></div>
+          <ul>
+            <li>Безлимитные сообщения</li>
+            <li>Все языки и предметы</li>
+            <li>Подробный разбор ошибок и грамматики</li>
+          </ul>
+          <span class="btn solid" style="justify-content:center;">Оплатить через ЮMoney</span>
+        </div>
+        <div class="gate-card" data-plan="business">
+          <span class="price-badge">Business</span>
+          <div class="price">от 390 ₽<span style="font-size:13px;color:var(--paper-dim);"> / чел.</span></div>
+          <ul>
+            <li>От 5 участников</li>
+            <li>Общий прогресс команды</li>
+            <li>Приоритетная поддержка</li>
+          </ul>
+          <span class="btn" style="justify-content:center;">Связаться</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate-step" data-step="2" hidden>
+      <div class="entry-label">
+        <span class="word">шаг 2 из 4</span><span class="pos">предмет</span><span class="def">— что будем изучать</span>
+      </div>
+      <h1>Что будем изучать?</h1>
+      <p class="lede">Выбери направление — дальше подберём язык или уровень под него.</p>
+      <div class="gate-grid gate-grid-4" id="subjectGrid">
+        <button class="gate-card gate-card-sm" data-subject="language"><b>🗣️ Языки</b><span>8 языков на выбор</span></button>
+        <button class="gate-card gate-card-sm" data-subject="math"><b>📐 Математика</b><span>алгебра, геометрия, задачи</span></button>
+        <button class="gate-card gate-card-sm" data-subject="biology"><b>🧬 Биология</b><span>клетки, анатомия, экология</span></button>
+        <button class="gate-card gate-card-sm" data-subject="history"><b>🏛️ История</b><span>эпохи, даты, персоналии</span></button>
+        <button class="gate-card gate-card-sm" data-subject="physics"><b>⚛️ Физика</b><span>механика, электричество</span></button>
+        <button class="gate-card gate-card-sm" data-subject="chemistry"><b>⚗️ Химия</b><span>вещества и реакции</span></button>
+      </div>
+    </div>
+
+    <div class="gate-step" data-step="3" hidden>
+      <div class="entry-label">
+        <span class="word">шаг 3 из 4</span><span class="pos" id="step3Pos">язык</span><span class="def" id="step3Def">— что и на каком уровне</span>
+      </div>
+      <h1 id="step3Title">Какой язык учим?</h1>
+      <p class="lede" id="step3Lede">Выбери язык и свой примерный уровень — тренер подстроит сложность фраз.</p>
+      <div class="gate-grid gate-grid-4" id="wizardLangGrid">
+        <button class="gate-card gate-card-sm" data-lang="английский"><b>English</b><span>английский</span></button>
+        <button class="gate-card gate-card-sm" data-lang="испанский"><b>Español</b><span>испанский</span></button>
+        <button class="gate-card gate-card-sm" data-lang="французский"><b>Français</b><span>французский</span></button>
+        <button class="gate-card gate-card-sm" data-lang="немецкий"><b>Deutsch</b><span>немецкий</span></button>
+        <button class="gate-card gate-card-sm" data-lang="итальянский"><b>Italiano</b><span>итальянский</span></button>
+        <button class="gate-card gate-card-sm" data-lang="португальский"><b>Português</b><span>португальский</span></button>
+        <button class="gate-card gate-card-sm" data-lang="японский"><b>日本語</b><span>японский</span></button>
+        <button class="gate-card gate-card-sm" data-lang="китайский"><b>中文</b><span>китайский</span></button>
+      </div>
+      <div class="level-row" id="wizardLevelRow"></div>
+      <button class="btn solid gate-next" id="toStep4" disabled>Далее →</button>
+    </div>
+
+    <div class="gate-step" data-step="4" hidden>
+      <div class="entry-label">
+        <span class="word">шаг 4 из 4</span><span class="pos">занятие</span><span class="def">— с чего начнём урок</span>
+      </div>
+      <h1>Что хочешь потренировать?</h1>
+      <p class="lede">Выбор сразу откроет урок с ИИ-репетитором на этой же странице.</p>
+      <div class="gate-grid gate-grid-4" id="topicGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><b>Lingua</b><span>/ˈlɪŋɡwə/</span></div>
+    <nav>
+      <a href="#start">Попробовать</a>
+      <a href="#languages">Языки</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="#reviews">Отзывы</a>
+    </nav>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <button class="btn" id="accountOpenBtn">Аккаунт</button>
+      <div class="plan-badge" id="planBadge">Тариф не выбран <button id="planChange">выбрать</button></div>
+    </div>
+  </div>
+</header>
+
+<div id="lessonView">
+  <header class="chat-header">
+    <div class="wrap chat-header-inner">
+      <div class="logo"><b>Lingua</b><span>/ˈlɪŋɡwə/</span></div>
+      <div class="lesson-meta" id="lessonMeta"></div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" id="accountOpenBtnLesson">Аккаунт</button>
+        <button class="btn" id="changeLessonBtn">Сменить занятие</button>
+      </div>
+    </div>
+  </header>
+  <main class="chat-main">
+    <div class="chat-shell">
+      <div class="demo-messages" id="chatMessages"></div>
+      <div class="limit-banner" id="limitBanner">Лимит бесплатных сообщений на сегодня исчерпан. <a id="upgradeLink">Перейти на Pro</a>, чтобы общаться без ограничений.</div>
+      <div class="demo-input">
+        <input id="chatInput" type="text" placeholder="Напиши что-нибудь на выбранном языке…" autocomplete="off">
+        <button id="sendBtn">Отправить</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="accountView">
+  <div class="wrap account-shell">
+    <div class="account-header">
+      <div class="logo"><b>Lingua</b><span>/ˈlɪŋɡwə/</span></div>
+      <button class="btn" id="accountCloseBtn">Закрыть ✕</button>
+    </div>
+
+    <div id="authForms">
+      <div class="entry-label"><span class="word">аккаунт</span><span class="pos">сущ., м.р.</span><span class="def">— опыт, стрик, достижения</span></div>
+      <h1 style="font-size:30px;">Войди или зарегистрируйся</h1>
+      <p class="lede" style="margin-top:10px;">Аккаунт сохраняет твой опыт, серию дней и достижения между занятиями.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Вход</button>
+        <button class="auth-tab" data-tab="register">Регистрация</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <input type="email" id="loginEmail" placeholder="Email" required autocomplete="email">
+        <input type="password" id="loginPassword" placeholder="Пароль" required autocomplete="current-password">
+        <button class="btn solid" type="submit">Войти</button>
+        <div class="auth-error" id="loginError"></div>
+      </form>
+
+      <form id="registerForm" class="auth-form" hidden>
+        <input type="email" id="registerEmail" placeholder="Email" required autocomplete="email">
+        <input type="password" id="registerPassword" placeholder="Пароль (минимум 6 символов)" required autocomplete="new-password">
+        <button class="btn solid" type="submit">Создать аккаунт</button>
+        <div class="auth-error" id="registerError"></div>
+      </form>
+    </div>
+
+    <div id="profileView" hidden>
+      <div class="entry-label"><span class="word" id="profileEmail">—</span><span class="pos">аккаунт</span><span class="def">— твой прогресс</span></div>
+
+      <div class="profile-top">
+        <div class="level-badge">
+          <span id="profileLevel">1</span>
+          <small>уровень</small>
+        </div>
+        <div class="xp-block">
+          <div class="xp-bar-track">
+            <div class="xp-bar-fill" id="xpBarFill"></div>
+          </div>
+          <div class="xp-label" id="xpLabel">0 / 100 XP до следующего уровня</div>
+        </div>
+        <div class="streak-badge">
+          <span id="profileStreak">0</span>
+          <small>дней подряд 🔥</small>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="pstat"><b id="statMessages">0</b><span>сообщений отправлено</span></div>
+        <div class="pstat"><b id="statSubjects">0</b><span>языков/предметов освоено</span></div>
+        <div class="pstat"><b id="statAchievements">0</b><span>достижений открыто</span></div>
+      </div>
+
+      <h3 style="margin-top:36px; font-size:19px;">Достижения</h3>
+      <div class="achv-grid" id="achvGrid"></div>
+
+      <button class="btn" id="logoutBtn" style="margin-top:30px;">Выйти из аккаунта</button>
+    </div>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="entry-label">
+        <span class="word">говорить</span><span class="pos">гл., несов.</span><span class="def">— с первого урока, а не после учебника</span>
+      </div>
+      <h1>Учи язык <span class="accent">в разговоре</span>,<br>а не по карточкам</h1>
+      <p class="lede">Личный ИИ-репетитор подстраивается под твой уровень, поправляет ошибки на лету и говорит с тобой на любую тему — в любое время, без стеснения и без расписания.</p>
+      <div class="hero-cta">
+        <button class="btn solid" id="heroStart">Начать разговор ↓</button>
+        <a class="btn" href="#pricing">Смотреть тарифы</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>8+5</b><span>языков и предметов</span></div>
+        <div class="stat"><b>24/7</b><span>тренер на связи</span></div>
+        <div class="stat"><b>0 ₽</b><span>первые 10 сообщений</span></div>
+      </div>
+    </div>
+
+    <div class="hero-card" id="start">
+      <div class="entry-label" style="margin-bottom:14px;"><span class="word">урок</span><span class="pos">сущ., м.р.</span><span class="def">— отдельная страница чата</span></div>
+      <p style="color:var(--paper-dim); font-size:14.5px;">Занятие проходит на отдельной странице — как полноценный чат, а не мини-виджет. Выбери тариф, язык и тип занятия — и мы туда перейдём.</p>
+      <button class="btn solid" id="cardStart" style="margin-top:20px; width:100%; justify-content:center;">Выбрать и начать урок</button>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="entry-label">
+      <span class="word">процесс</span><span class="pos">сущ., м.р.</span><span class="def">— как это работает</span>
+    </div>
+    <h2 style="font-size:30px;">Три шага до первого разговора</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="n">01</div>
+        <h3>Выбери язык и уровень</h3>
+        <p>ИИ сразу подстроит сложность фраз и темп объяснений под то, где ты сейчас находишься.</p>
+      </div>
+      <div class="step">
+        <div class="n">02</div>
+        <h3>Говори на любые темы</h3>
+        <p>Заказ кофе, собеседование, разговор с друзьями — тренируйся в сценариях, которые нужны именно тебе.</p>
+      </div>
+      <div class="step">
+        <div class="n">03</div>
+        <h3>Получай мягкие поправки</h3>
+        <p>Тренер отмечает ошибки по ходу диалога и объясняет правило коротко, не прерывая разговор.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="languages">
+  <div class="wrap">
+    <div class="entry-label">
+      <span class="word">языки</span><span class="pos">сущ., мн.ч.</span><span class="def">— выбери, с чего начать</span>
+    </div>
+    <h2 style="font-size:30px;">8 языков, один тренер</h2>
+    <div class="lang-grid" id="langGrid">
+      <button class="lang-card" data-lang="английский"><b>English</b><span>английский</span></button>
+      <button class="lang-card" data-lang="испанский"><b>Español</b><span>испанский</span></button>
+      <button class="lang-card" data-lang="французский"><b>Français</b><span>французский</span></button>
+      <button class="lang-card" data-lang="немецкий"><b>Deutsch</b><span>немецкий</span></button>
+      <button class="lang-card" data-lang="итальянский"><b>Italiano</b><span>итальянский</span></button>
+      <button class="lang-card" data-lang="португальский"><b>Português</b><span>португальский</span></button>
+      <button class="lang-card" data-lang="японский"><b>日本語</b><span>японский</span></button>
+      <button class="lang-card" data-lang="китайский"><b>中文</b><span>китайский</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="subjects">
+  <div class="wrap">
+    <div class="entry-label">
+      <span class="word">предметы</span><span class="pos">сущ., мн.ч.</span><span class="def">— не только языки</span>
+    </div>
+    <h2 style="font-size:30px;">Тот же ИИ-репетитор — для школьных и вузовских предметов</h2>
+    <div class="lang-grid" id="subjectMarketingGrid">
+      <button class="lang-card" data-subject="math"><b>📐 Математика</b><span>алгебра, геометрия, задачи</span></button>
+      <button class="lang-card" data-subject="biology"><b>🧬 Биология</b><span>клетки, анатомия, экология</span></button>
+      <button class="lang-card" data-subject="history"><b>🏛️ История</b><span>эпохи, даты, персоналии</span></button>
+      <button class="lang-card" data-subject="physics"><b>⚛️ Физика</b><span>механика, электричество</span></button>
+      <button class="lang-card" data-subject="chemistry"><b>⚗️ Химия</b><span>вещества и реакции</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="entry-label">
+      <span class="word">тариф</span><span class="pos">сущ., м.р.</span><span class="def">— плати за практику, не за подписку впустую</span>
+    </div>
+    <h2 style="font-size:30px;">Прозрачные тарифы</h2>
+    <div class="price-grid">
+      <div class="price-card">
+        <span class="price-badge">Free</span>
+        <h3>Знакомство</h3>
+        <div class="price">0 ₽<span> / навсегда</span></div>
+        <ul>
+          <li>10 сообщений в день</li>
+          <li>1 язык или предмет на выбор</li>
+          <li>Базовые поправки</li>
+        </ul>
+        <button class="btn" data-plan-buy="free" style="width:100%; justify-content:center;">Начать бесплатно</button>
+      </div>
+      <div class="price-card">
+        <span class="price-badge">Lite</span>
+        <h3>Больше практики</h3>
+        <div class="price">199 ₽<span> / месяц</span></div>
+        <ul>
+          <li>60 сообщений в день</li>
+          <li>Все языки и предметы</li>
+          <li>Базовые поправки</li>
+        </ul>
+        <button class="btn" data-plan-buy="lite" style="width:100%; justify-content:center;">Оплатить через ЮMoney</button>
+      </div>
+      <div class="price-card">
+        <span class="price-badge">Plus</span>
+        <h3>Умнее и внимательнее</h3>
+        <div class="price">239 ₽<span> / месяц</span></div>
+        <ul>
+          <li>150 сообщений в день</li>
+          <li>Все языки и предметы</li>
+          <li>ИИ отвечает подробнее и вдумчивее</li>
+        </ul>
+        <button class="btn" data-plan-buy="plus" style="width:100%; justify-content:center;">Оплатить через ЮMoney</button>
+      </div>
+      <div class="price-card featured">
+        <span class="price-badge">Pro</span>
+        <h3>Практика без границ</h3>
+        <div class="price">590 ₽<span> / месяц</span></div>
+        <ul>
+          <li>Безлимитные сообщения</li>
+          <li>Все языки и предметы</li>
+          <li>Подробный разбор ошибок и грамматики</li>
+        </ul>
+        <button class="btn solid" data-plan-buy="pro" style="width:100%; justify-content:center;">Оплатить через ЮMoney</button>
+      </div>
+      <div class="price-card">
+        <span class="price-badge">Business</span>
+        <h3>Для команд</h3>
+        <div class="price">от 390 ₽<span> / чел. в мес.</span></div>
+        <ul>
+          <li>От 5 участников</li>
+          <li>Общий прогресс команды</li>
+          <li>Приоритетная поддержка</li>
+        </ul>
+        <button class="btn" data-plan-buy="business" style="width:100%; justify-content:center;">Связаться</button>
+      </div>
+    </div>
+    <p style="font-size:12.5px; color:var(--paper-dim); margin-top:18px; text-align:center;">Оплата переходит на защищённую страницу ЮMoney. Мы не обрабатываем и не храним номера карт.</p>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="wrap">
+    <div class="entry-label">
+      <span class="word">отзывы</span><span class="pos">сущ., мн.ч.</span><span class="def">— что говорят те, кто уже говорит</span>
+    </div>
+    <h2 style="font-size:30px;">От первого лица</h2>
+    <div class="cards-scroll">
+      <div class="postcard">
+        <p>«Первый раз не боюсь ошибиться — тренер поправляет мягко и без осуждения.»</p>
+        <div class="who">Марина, испанский, 4 месяца</div>
+      </div>
+      <div class="postcard">
+        <p>«Занимаюсь по 15 минут перед сном — и этого хватает, чтобы держать язык в тонусе.»</p>
+        <div class="who">Игорь, английский, 9 месяцев</div>
+      </div>
+      <div class="postcard">
+        <p>«Готовился к собеседованию на немецком прямо в чате с ИИ — сработало.»</p>
+        <div class="who">Алексей, немецкий, 2 месяца</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="waitlist">
+  <div class="wrap">
+    <div class="cta-block">
+      <h2>Готов начать говорить?</h2>
+      <p>Выбери тариф — бесплатный сразу откроет урок, платный переведёт на оплату через ЮMoney.</p>
+      <button class="btn solid" id="ctaStart" style="margin-top:22px;">Выбрать тариф</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo"><b>Lingua</b><span>/ˈlɪŋɡwə/</span></div>
+    <p>© 2026 Lingua. Сделано для тех, кто учит языки разговором.</p>
+  </div>
+</footer>
+
+<script>
+// ЗАМЕНИ на свой настоящий номер кошелька ЮMoney (Настройки → Реквизиты кошелька на yoomoney.ru)
+const YOOMONEY_WALLET = "4100119574377291";
+// ЗАМЕНИ на свою почту для заявок Business
+const BUSINESS_EMAIL = "you@example.com";
+
+const PLANS = {
+  free:     { label: "Free",     price: 0,   limit: 10,  maxTokens: 400, smart: false },
+  test:     { label: "Тест",     price: 10,  limit: 15,  maxTokens: 500, smart: true  },
+  lite:     { label: "Lite",     price: 199, limit: 60,  maxTokens: 450, smart: false },
+  plus:     { label: "Plus",     price: 239, limit: 150, maxTokens: 750, smart: true  },
+  pro:      { label: "Pro",      price: 590, limit: Infinity, maxTokens: 900, smart: true },
+  business: { label: "Business", price: null, limit: Infinity, maxTokens: 900, smart: true }
+};
+
+function payWithYooMoney(sum, label, description){
+  const params = new URLSearchParams({
+    receiver: YOOMONEY_WALLET,
+    "quickpay-form": "shop",
+    paymentType: "AC",
+    sum: String(sum),
+    label: label,
+    targets: description
+  });
+  window.location.href = "https://yoomoney.ru/quickpay/confirm.xml?" + params.toString();
+}
+
+function contactForBusiness(){
+  window.location.href = "mailto:" + BUSINESS_EMAIL + "?subject=" + encodeURIComponent("Тариф Business — Lingua");
+}
+
+let selectedPlan = null;
+let selectedSubject = null;
+let selectedLang = null;
+let selectedLevel = null;
+let selectedLesson = null;
+
+const SUBJECTS = {
+  language: {
+    label: "Языки", needsLanguage: true,
+    levels: [
+      { value: "начинающий (A1-A2)", label: "Начинающий" },
+      { value: "средний (B1-B2)", label: "Средний" },
+      { value: "продвинутый (C1+)", label: "Продвинутый" }
+    ],
+    topics: [
+      { value: "grammar", label: "Грамматика", desc: "правила и структура" },
+      { value: "vocabulary", label: "Слова", desc: "лексика и запоминание" },
+      { value: "conversation", label: "Разговор", desc: "свободная практика" },
+      { value: "roleplay", label: "Ситуации", desc: "кафе, собеседование, аэропорт" }
+    ]
+  },
+  math: {
+    label: "Математика", needsLanguage: false,
+    levels: [
+      { value: "школьник (5-9 класс)", label: "Школьник" },
+      { value: "старшеклассник (10-11 класс)", label: "Старшеклассник" },
+      { value: "студент / взрослый", label: "Студент/взрослый" }
+    ],
+    topics: [
+      { value: "algebra", label: "Алгебра", desc: "уравнения, функции" },
+      { value: "geometry", label: "Геометрия", desc: "фигуры, доказательства" },
+      { value: "logic", label: "Логика и задачи", desc: "нестандартные задачи" },
+      { value: "examprep", label: "К экзамену", desc: "ОГЭ / ЕГЭ / зачёт" }
+    ]
+  },
+  biology: {
+    label: "Биология", needsLanguage: false,
+    levels: [
+      { value: "школьник (5-9 класс)", label: "Школьник" },
+      { value: "старшеклассник (10-11 класс)", label: "Старшеклассник" },
+      { value: "студент / взрослый", label: "Студент/взрослый" }
+    ],
+    topics: [
+      { value: "cells", label: "Клетки и организмы", desc: "строение и функции" },
+      { value: "anatomy", label: "Анатомия человека", desc: "системы органов" },
+      { value: "ecology", label: "Экология", desc: "экосистемы, эволюция" },
+      { value: "examprep", label: "К экзамену", desc: "ОГЭ / ЕГЭ / зачёт" }
+    ]
+  },
+  history: {
+    label: "История", needsLanguage: false,
+    levels: [
+      { value: "школьник (5-9 класс)", label: "Школьник" },
+      { value: "старшеклассник (10-11 класс)", label: "Старшеклассник" },
+      { value: "студент / взрослый", label: "Студент/взрослый" }
+    ],
+    topics: [
+      { value: "world", label: "Всемирная история", desc: "эпохи и события" },
+      { value: "russia", label: "История России", desc: "ключевые периоды" },
+      { value: "dates", label: "Даты и персоналии", desc: "запоминание фактов" },
+      { value: "examprep", label: "К экзамену", desc: "ОГЭ / ЕГЭ / зачёт" }
+    ]
+  },
+  physics: {
+    label: "Физика", needsLanguage: false,
+    levels: [
+      { value: "школьник (5-9 класс)", label: "Школьник" },
+      { value: "старшеклассник (10-11 класс)", label: "Старшеклассник" },
+      { value: "студент / взрослый", label: "Студент/взрослый" }
+    ],
+    topics: [
+      { value: "mechanics", label: "Механика", desc: "движение, силы" },
+      { value: "electricity", label: "Электричество", desc: "токи, поля" },
+      { value: "problems", label: "Решение задач", desc: "практика" },
+      { value: "examprep", label: "К экзамену", desc: "ОГЭ / ЕГЭ / зачёт" }
+    ]
+  },
+  chemistry: {
+    label: "Химия", needsLanguage: false,
+    levels: [
+      { value: "школьник (5-9 класс)", label: "Школьник" },
+      { value: "старшеклассник (10-11 класс)", label: "Старшеклассник" },
+      { value: "студент / взрослый", label: "Студент/взрослый" }
+    ],
+    topics: [
+      { value: "inorganic", label: "Неорганическая химия", desc: "вещества, реакции" },
+      { value: "organic", label: "Органическая химия", desc: "соединения углерода" },
+      { value: "problems", label: "Решение задач", desc: "практика" },
+      { value: "examprep", label: "К экзамену", desc: "ОГЭ / ЕГЭ / зачёт" }
+    ]
+  }
+};
+
+function updateStepUI(step){
+  document.querySelectorAll(".gate-step").forEach(s => s.hidden = (s.dataset.step != step));
+}
+
+function openGate(step){
+  document.getElementById("gate").classList.remove("hidden");
+  updateStepUI(step || 1);
+}
+
+function closeGate(){
+  document.getElementById("gate").classList.add("hidden");
+}
+
+function setPlanBadge(plan){
+  document.getElementById("planBadge").innerHTML =
+    "Тариф: " + PLANS[plan].label + ' <button id="planChange">сменить</button>';
+  document.getElementById("planChange").addEventListener("click", () => openGate(1));
+}
+
+function goPay(plan){
+  const cfg = PLANS[plan];
+  payWithYooMoney(cfg.price, "lingua_" + plan + "_" + Date.now(), "Подписка Lingua " + cfg.label + ", 1 месяц");
+}
+
+function choosePlan(plan){
+  if(plan === "test" || plan === "lite" || plan === "plus" || plan === "pro"){
+    goPay(plan);
+    return;
+  }
+  if(plan === "business"){
+    contactForBusiness();
+    return;
+  }
+  selectedPlan = plan;
+  setPlanBadge(plan);
+  updateStepUI(2);
+}
+
+function chooseSubject(subjectKey, presetLang){
+  selectedSubject = subjectKey;
+  selectedLang = presetLang || null;
+  selectedLevel = null;
+  const cfg = SUBJECTS[subjectKey];
+
+  document.getElementById("wizardLangGrid").style.display = cfg.needsLanguage ? "grid" : "none";
+  document.getElementById("step3Title").textContent = cfg.needsLanguage ? "Какой язык учим?" : "На каком ты уровне?";
+  document.getElementById("step3Lede").textContent = cfg.needsLanguage
+    ? "Выбери язык и свой примерный уровень — тренер подстроит сложность фраз."
+    : "Выбери уровень — тренер подстроит объяснения под него.";
+  document.getElementById("step3Pos").textContent = cfg.needsLanguage ? "язык" : "уровень";
+  document.getElementById("step3Def").textContent = cfg.needsLanguage ? "— что и на каком уровне" : "— чтобы подобрать сложность";
+
+  if(cfg.needsLanguage){
+    document.querySelectorAll("#wizardLangGrid .gate-card-sm").forEach(c => {
+      c.classList.toggle("active", presetLang && c.dataset.lang === presetLang);
+    });
+  }
+
+  const levelRow = document.getElementById("wizardLevelRow");
+  levelRow.innerHTML = "";
+  cfg.levels.forEach(lvl => {
+    const btn = document.createElement("button");
+    btn.className = "btn level-btn";
+    btn.dataset.level = lvl.value;
+    btn.textContent = lvl.label;
+    levelRow.appendChild(btn);
+  });
+
+  maybeEnableStep4Button();
+  updateStepUI(3);
+}
+
+function maybeEnableStep4Button(){
+  const cfg = SUBJECTS[selectedSubject];
+  const langOk = cfg.needsLanguage ? !!selectedLang : true;
+  document.getElementById("toStep4").disabled = !(langOk && selectedLevel);
+}
+
+function renderTopicStep(){
+  const cfg = SUBJECTS[selectedSubject];
+  const grid = document.getElementById("topicGrid");
+  grid.innerHTML = "";
+  cfg.topics.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "gate-card gate-card-sm";
+    btn.dataset.lesson = t.value;
+    btn.innerHTML = `<b>${t.label}</b><span>${t.desc}</span>`;
+    btn.addEventListener("click", () => finishOnboarding(t.value));
+    grid.appendChild(btn);
+  });
+  updateStepUI(4);
+}
+
+function finishOnboarding(lesson){
+  selectedLesson = lesson;
+  const cfg = SUBJECTS[selectedSubject];
+  const topic = cfg.topics.find(t => t.value === lesson);
+  const metaParts = [];
+  if(cfg.needsLanguage) metaParts.push(selectedLang);
+  metaParts.push(selectedLevel, topic ? topic.label : lesson, "Тариф: " + PLANS[selectedPlan].label);
+  document.getElementById("lessonMeta").innerHTML = metaParts.map(p => `<span>${p}</span>`).join("");
+  closeGate();
+  document.getElementById("lessonView").classList.add("active");
+  document.body.style.overflow = "hidden";
+  resetLessonChat();
+}
+
+document.getElementById("changeLessonBtn").addEventListener("click", () => {
+  document.getElementById("lessonView").classList.remove("active");
+  document.body.style.overflow = "";
+  openGate(1);
+});
+
+/* ---- embedded chat logic ---- */
+const chatMessages = document.getElementById("chatMessages");
+const chatInput = document.getElementById("chatInput");
+const sendBtn = document.getElementById("sendBtn");
+const limitBanner = document.getElementById("limitBanner");
+let messagesUsed = 0;
+let chatHistory = [];
+
+const otherTopicFocus = {
+  algebra: "Фокус занятия — АЛГЕБРА. Разбирай уравнения и функции пошагово, предлагай задачи по нарастающей сложности, проверяй решение ученика.",
+  geometry: "Фокус занятия — ГЕОМЕТРИЯ. Объясняй фигуры и доказательства с опорой на наглядные описания, разбирай задачи по шагам.",
+  logic: "Фокус занятия — ЛОГИКА И ЗАДАЧИ. Предлагай нестандартные задачи и головоломки, подталкивай к решению наводящими вопросами, а не готовым ответом.",
+  cells: "Фокус занятия — КЛЕТКИ И ОРГАНИЗМЫ. Объясняй строение и функции простыми аналогиями, проверяй понимание вопросами.",
+  anatomy: "Фокус занятия — АНАТОМИЯ ЧЕЛОВЕКА. Разбирай системы органов и их работу, используй понятные сравнения.",
+  ecology: "Фокус занятия — ЭКОЛОГИЯ. Обсуждай экосистемы, цепи питания и эволюцию, связывай с примерами из жизни.",
+  world: "Фокус занятия — ВСЕМИРНАЯ ИСТОРИЯ. Рассказывай об эпохах и событиях, объясняй причины и последствия, а не только даты.",
+  russia: "Фокус занятия — ИСТОРИЯ РОССИИ. Разбирай ключевые периоды и их значение, помогай выстраивать причинно-следственные связи.",
+  dates: "Фокус занятия — ДАТЫ И ПЕРСОНАЛИИ. Помогай запоминать даты и исторических деятелей через ассоциации и мини-опросы.",
+  mechanics: "Фокус занятия — МЕХАНИКА. Разбирай движение и силы на конкретных примерах и задачах.",
+  electricity: "Фокус занятия — ЭЛЕКТРИЧЕСТВО. Объясняй токи, поля и цепи простым языком, разбирай типовые задачи.",
+  problems: "Фокус занятия — РЕШЕНИЕ ЗАДАЧ. Разбирай задачи пошагово, показывай ход рассуждений, а не только финальный ответ.",
+  inorganic: "Фокус занятия — НЕОРГАНИЧЕСКАЯ ХИМИЯ. Объясняй вещества и реакции с примерами уравнений.",
+  organic: "Фокус занятия — ОРГАНИЧЕСКАЯ ХИМИЯ. Разбирай соединения углерода и их свойства на конкретных примерах.",
+  examprep: "Фокус занятия — ПОДГОТОВКА К ЭКЗАМЕНУ. Задавай вопросы и задачи в формате экзамена, разбирай типичные ошибки, отслеживай прогресс."
+};
+
+const otherTopicGreeting = {
+  algebra: "Привет! Сегодня разбираем алгебру. Есть тема, с которой сложно, или начнём с разминки?",
+  geometry: "Привет! Займёмся геометрией. Какая тема интересует — планиметрия, стереометрия, или начнём с базовой задачи?",
+  logic: "Привет! Готов порешать интересные задачи на логику? Могу сразу предложить первую.",
+  cells: "Привет! Сегодня говорим о клетках и организмах. С чего начнём — строение клетки или её функции?",
+  anatomy: "Привет! Разбираем анатомию человека. Какая система органов интересует в первую очередь?",
+  ecology: "Привет! Поговорим об экологии — экосистемы, цепи питания, эволюция. С чего начнём?",
+  world: "Привет! Изучаем всемирную историю. Есть период, который интересует, или начнём с обзора?",
+  russia: "Привет! Разбираем историю России. Какой период или тема интересуют?",
+  dates: "Привет! Потренируем даты и персоналии. Готов начать мини-опрос?",
+  mechanics: "Привет! Сегодня механика — движение и силы. С чего начнём?",
+  electricity: "Привет! Разбираем электричество — токи, поля, цепи. Есть конкретная тема?",
+  problems: "Привет! Давай решать задачи вместе — присылай условие, разберём по шагам.",
+  inorganic: "Привет! Сегодня неорганическая химия. С какой темы начнём — вещества или реакции?",
+  organic: "Привет! Разбираем органическую химию. Есть тема, с которой сложно?",
+  examprep: "Привет! Готовимся к экзамену. Хочешь начать с пробного вопроса или сначала повторим теорию?"
+};
+
+const lessonPromptFocus = {
+  grammar: "Фокус занятия — ГРАММАТИКА. Давай короткие практические примеры, задавай задания на грамматику (заполнить пропуск, исправить предложение), объясняй правила простыми словами.",
+  vocabulary: "Фокус занятия — СЛОВА И ЛЕКСИКА. Вводи новые слова по темам, проси составить с ними предложения, устраивай мини-опросы на запоминание.",
+  conversation: "Фокус занятия — СВОБОДНЫЙ РАЗГОВОР. Веди живой диалог на интересные ученику темы, задавай встречные вопросы, поддерживай беседу.",
+  roleplay: "Фокус занятия — РОЛЕВЫЕ СИТУАЦИИ. Предложи ученику разыграть сценарий (кафе, аэропорт, собеседование и т.п.), сам играй вторую роль и веди диалог в этом сценарии."
+};
+
+const lessonGreeting = {
+  grammar: {
+    "английский": "Hi! Let's work on grammar today. Tell me a sentence you're not sure about, or should I give you a warm-up exercise?",
+    "испанский": "¡Hola! Hoy practicamos gramática. ¿Tienes una frase con dudas o prefieres un ejercicio?",
+    "французский": "Bonjour ! Travaillons la grammaire. As-tu une phrase qui te pose problème, ou tu veux un exercice ?",
+    "немецкий": "Hallo! Heute üben wir Grammatik. Hast du einen Satz, bei dem du unsicher bist?",
+    "итальянский": "Ciao! Oggi pratichiamo la grammatica. Hai una frase che ti crea dubbi?",
+    "португальский": "Olá! Hoje vamos praticar gramática. Tem alguma frase com dúvida?",
+    "японский": "こんにちは！今日は文法を練習しましょう。気になる文がありますか？",
+    "китайский": "你好！今天我们练习语法。你有不确定的句子吗？"
+  },
+  vocabulary: {
+    "английский": "Hi! Ready to learn some new words? Pick a topic — food, travel, work — or I'll choose one.",
+    "испанский": "¡Hola! ¿Listo para aprender palabras nuevas? Elige un tema o lo elijo yo.",
+    "французский": "Bonjour ! Prêt pour du nouveau vocabulaire ? Choisis un thème ou je le choisis.",
+    "немецкий": "Hallo! Bereit für neue Wörter? Wähle ein Thema oder ich schlage eins vor.",
+    "итальянский": "Ciao! Pronto per nuove parole? Scegli un argomento o lo scelgo io.",
+    "португальский": "Olá! Pronto para novas palavras? Escolha um tema ou eu escolho.",
+    "японский": "こんにちは！新しい単語を学びましょう。テーマを選びますか？",
+    "китайский": "你好！准备好学新单词了吗？选一个主题吧。"
+  },
+  conversation: {
+    "английский": "Hi! I'm your English tutor. What would you like to talk about today?",
+    "испанский": "¡Hola! Soy tu tutor de español. ¿De qué te gustaría hablar hoy?",
+    "французский": "Bonjour ! Je suis ton tuteur de français. De quoi aimerais-tu parler aujourd'hui ?",
+    "немецкий": "Hallo! Ich bin dein Deutschlehrer. Worüber möchtest du heute sprechen?",
+    "итальянский": "Ciao! Sono il tuo tutor d'italiano. Di cosa vuoi parlare oggi?",
+    "португальский": "Olá! Sou o seu tutor de português. Sobre o que você gostaria de falar hoje?",
+    "японский": "こんにちは！日本語の先生です。今日は何について話したいですか？",
+    "китайский": "你好！我是你的中文老师。你今天想聊什么话题？"
+  },
+  roleplay: {
+    "английский": "Hi! Let's roleplay. Pick a scene — a cafe, an airport, a job interview — and I'll play the other role.",
+    "испанский": "¡Hola! Hagamos un juego de roles. Elige una escena y yo hago el otro papel.",
+    "французский": "Bonjour ! Faisons un jeu de rôle. Choisis une scène, je joue l'autre rôle.",
+    "немецкий": "Hallo! Machen wir ein Rollenspiel. Wähle eine Szene, ich spiele die andere Rolle.",
+    "итальянский": "Ciao! Facciamo un gioco di ruolo. Scegli una scena, io faccio l'altro ruolo.",
+    "португальский": "Olá! Vamos fazer um roleplay. Escolha uma cena, eu faço o outro papel.",
+    "японский": "こんにちは！ロールプレイをしましょう。場面を選んでください。",
+    "китайский": "你好！我们来做角色扮演吧。选一个场景，我来扮演另一个角色。"
+  }
+};
+
+function addMessage(text, cls){
+  const div = document.createElement("div");
+  div.className = "msg " + cls;
+  div.textContent = text;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showTyping(){
+  const div = document.createElement("div");
+  div.className = "typing";
+  div.id = "typingIndicator";
+  div.innerHTML = "<i></i><i></i><i></i>";
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+function hideTyping(){
+  const el = document.getElementById("typingIndicator");
+  if(el) el.remove();
+}
+
+function resetLessonChat(){
+  chatMessages.innerHTML = "";
+  chatHistory = [];
+  messagesUsed = 0;
+  limitBanner.classList.remove("show");
+  let greet;
+  if(selectedSubject === "language"){
+    greet = (lessonGreeting[selectedLesson] && lessonGreeting[selectedLesson][selectedLang]) || "Hi! Ready to practice?";
+  } else {
+    greet = otherTopicGreeting[selectedLesson] || "Привет! Готов начать занятие.";
+  }
+  addMessage(greet, "ai");
+}
+
+async function sendMessage(){
+  const text = chatInput.value.trim();
+  if(!text) return;
+
+  const plan = PLANS[selectedPlan];
+
+  if(messagesUsed >= plan.limit){
+    limitBanner.textContent = `Лимит сообщений тарифа ${plan.label} на сегодня исчерпан (${plan.limit}/день). `;
+    const link = document.createElement("a");
+    link.textContent = "Перейти на тариф выше";
+    link.href = "#";
+    link.addEventListener("click", e => { e.preventDefault(); openGate(1); });
+    limitBanner.appendChild(link);
+    limitBanner.classList.add("show");
+    return;
+  }
+
+  addMessage(text, "user");
+  chatHistory.push({ role: "user", content: text });
+  chatInput.value = "";
+  sendBtn.disabled = true;
+  showTyping();
+
+  const smartInstruction = plan.smart
+    ? "У тебя расширенный режим: думай вдумчивее — разбирай ошибки/задачи подробно, объясняй причину, предлагай альтернативные варианты или подходы, где уместно."
+    : "Держи ответы простыми и компактными, без лишних деталей.";
+
+  let systemPrompt;
+  if(selectedSubject === "language"){
+    systemPrompt = `Ты — доброжелательный, терпеливый ИИ-репетитор языка "${selectedLang}" для ученика уровня "${selectedLevel}". ${lessonPromptFocus[selectedLesson] || ""} ${smartInstruction} Общайся в основном на ${selectedLang}, но давай короткие пояснения или перевод на русском в скобках, когда это помогает понять. Мягко исправляй ошибки ученика — сначала кратко укажи на ошибку и правильный вариант, затем продолжай. Это чат, а не лекция — отвечай по существу.`;
+  } else {
+    const subjectLabel = SUBJECTS[selectedSubject].label;
+    systemPrompt = `Ты — доброжелательный, терпеливый ИИ-репетитор по предмету "${subjectLabel}" для ученика уровня "${selectedLevel}". ${otherTopicFocus[selectedLesson] || ""} ${smartInstruction} Объясняй понятно, с примерами, проверяй понимание встречными вопросами. Общайся на русском. Это чат, а не лекция — отвечай по существу.`;
+  }
+
+  try{
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ system: systemPrompt, messages: chatHistory, max_tokens: plan.maxTokens })
+    });
+    const data = await response.json();
+    hideTyping();
+
+    if(!response.ok){
+      addMessage(data.error || "Сервер вернул ошибку.", "err");
+    } else {
+      const reply = (data.content || []).map(b => b.text || "").join("").trim();
+      if(reply){
+        addMessage(reply, "ai");
+        chatHistory.push({ role: "assistant", content: reply });
+        messagesUsed++;
+        recordProgress();
+        if(messagesUsed >= plan.limit){
+          limitBanner.textContent = `Лимит сообщений тарифа ${plan.label} на сегодня исчерпан (${plan.limit}/день). `;
+          const link = document.createElement("a");
+          link.textContent = "Перейти на тариф выше";
+          link.href = "#";
+          link.addEventListener("click", e => { e.preventDefault(); openGate(1); });
+          limitBanner.appendChild(link);
+          limitBanner.classList.add("show");
+        }
+      } else {
+        addMessage("Пустой ответ от ИИ. Попробуй ещё раз.", "err");
+      }
+    }
+  } catch(e){
+    hideTyping();
+    addMessage("Не удалось связаться с сервером. Если ты открыл этот файл напрямую (не через npm start), чат работать не будет — нужен запущенный Node.js-сервер. См. README.", "err");
+  }
+  sendBtn.disabled = false;
+  chatInput.focus();
+}
+
+sendBtn.addEventListener("click", sendMessage);
+chatInput.addEventListener("keydown", e => { if(e.key === "Enter") sendMessage(); });
+document.getElementById("upgradeLink").addEventListener("click", () => {
+  document.getElementById("lessonView").classList.remove("active");
+  document.body.style.overflow = "";
+  window.location.hash = "#pricing";
+});
+
+document.querySelectorAll("#gate .gate-card[data-plan]").forEach(card => {
+  card.addEventListener("click", () => choosePlan(card.dataset.plan));
+});
+
+document.getElementById("subjectGrid").addEventListener("click", e => {
+  const card = e.target.closest(".gate-card-sm");
+  if(!card) return;
+  document.querySelectorAll("#subjectGrid .gate-card-sm").forEach(c => c.classList.toggle("active", c === card));
+  chooseSubject(card.dataset.subject);
+});
+
+document.getElementById("wizardLangGrid").addEventListener("click", e => {
+  const card = e.target.closest(".gate-card-sm");
+  if(!card) return;
+  selectedLang = card.dataset.lang;
+  document.querySelectorAll("#wizardLangGrid .gate-card-sm").forEach(c => c.classList.toggle("active", c === card));
+  maybeEnableStep4Button();
+});
+
+document.getElementById("wizardLevelRow").addEventListener("click", e => {
+  const btn = e.target.closest(".level-btn");
+  if(!btn) return;
+  selectedLevel = btn.dataset.level;
+  document.querySelectorAll("#wizardLevelRow .level-btn").forEach(b => b.classList.toggle("active", b === btn));
+  maybeEnableStep4Button();
+});
+
+document.getElementById("toStep4").addEventListener("click", renderTopicStep);
+
+document.getElementById("heroStart").addEventListener("click", () => openGate(1));
+document.getElementById("cardStart").addEventListener("click", () => openGate(1));
+document.getElementById("ctaStart").addEventListener("click", () => openGate(1));
+
+document.querySelectorAll("[data-plan-buy]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const plan = btn.dataset.planBuy;
+    if(plan === "test" || plan === "lite" || plan === "plus" || plan === "pro"){
+      goPay(plan);
+    } else if(plan === "business"){
+      contactForBusiness();
+    } else {
+      openGate(1);
+    }
+  });
+});
+
+document.getElementById("langGrid").addEventListener("click", e => {
+  const card = e.target.closest(".lang-card");
+  if(!card) return;
+  document.querySelectorAll(".lang-card").forEach(c => c.classList.remove("active"));
+  card.classList.add("active");
+  if(selectedPlan){
+    document.getElementById("gate").classList.remove("hidden");
+    document.querySelectorAll("#subjectGrid .gate-card-sm").forEach(c => c.classList.toggle("active", c.dataset.subject === "language"));
+    chooseSubject("language", card.dataset.lang);
+  } else {
+    openGate(1);
+  }
+});
+document.getElementById("subjectMarketingGrid").addEventListener("click", e => {
+  const card = e.target.closest(".lang-card");
+  if(!card) return;
+  if(selectedPlan){
+    document.getElementById("gate").classList.remove("hidden");
+    document.querySelectorAll("#subjectGrid .gate-card-sm").forEach(c => c.classList.toggle("active", c.dataset.subject === card.dataset.subject));
+    chooseSubject(card.dataset.subject);
+  } else {
+    openGate(1);
+  }
+});
+
+/* ---- account / auth / progress ---- */
+let currentUser = null;
+let achievementsCatalog = [];
+
+function openAccount(){
+  document.getElementById("accountView").classList.add("active");
+  document.body.style.overflow = "hidden";
+  refreshAccountView();
+}
+function closeAccount(){
+  document.getElementById("accountView").classList.remove("active");
+  document.body.style.overflow = document.getElementById("lessonView").classList.contains("active") ? "hidden" : "";
+}
+document.getElementById("accountOpenBtn").addEventListener("click", openAccount);
+document.getElementById("accountOpenBtnLesson").addEventListener("click", openAccount);
+document.getElementById("accountCloseBtn").addEventListener("click", closeAccount);
+
+document.querySelectorAll(".auth-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".auth-tab").forEach(t => t.classList.toggle("active", t === tab));
+    document.getElementById("loginForm").hidden = tab.dataset.tab !== "login";
+    document.getElementById("registerForm").hidden = tab.dataset.tab !== "register";
+  });
+});
+
+async function fetchAchievementsCatalog(){
+  if(achievementsCatalog.length) return achievementsCatalog;
+  try{
+    const res = await fetch("/api/achievements");
+    const data = await res.json();
+    achievementsCatalog = data.achievements || [];
+  } catch(e){ achievementsCatalog = []; }
+  return achievementsCatalog;
+}
+
+async function refreshAccountView(){
+  try{
+    const res = await fetch("/api/me");
+    if(!res.ok){ showAuthForms(); return; }
+    const data = await res.json();
+    currentUser = data.profile;
+    await showProfile(currentUser);
+  } catch(e){
+    showAuthForms();
+  }
+}
+
+function showAuthForms(){
+  document.getElementById("authForms").hidden = false;
+  document.getElementById("profileView").hidden = true;
+}
+
+async function showProfile(profile){
+  document.getElementById("authForms").hidden = true;
+  document.getElementById("profileView").hidden = false;
+
+  document.getElementById("profileEmail").textContent = profile.email;
+  document.getElementById("profileLevel").textContent = profile.level;
+  document.getElementById("profileStreak").textContent = profile.streak;
+  document.getElementById("xpBarFill").style.width = profile.xpIntoLevel + "%";
+  document.getElementById("xpLabel").textContent = `${profile.xpIntoLevel} / ${profile.xpForNextLevel} XP до уровня ${profile.level + 1}`;
+  document.getElementById("statMessages").textContent = profile.totalMessages;
+  document.getElementById("statSubjects").textContent = (profile.subjectsTried || []).length;
+  document.getElementById("statAchievements").textContent = (profile.achievements || []).length;
+
+  const catalog = await fetchAchievementsCatalog();
+  const grid = document.getElementById("achvGrid");
+  grid.innerHTML = "";
+  catalog.forEach(a => {
+    const unlocked = (profile.achievements || []).includes(a.id);
+    const card = document.createElement("div");
+    card.className = "achv-card" + (unlocked ? " unlocked" : "");
+    card.innerHTML = `<b>${unlocked ? "🏆" : "🔒"} ${a.title}</b><span>${a.desc}</span>`;
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const errorEl = document.getElementById("loginError");
+  errorEl.textContent = "";
+  try{
+    const res = await fetch("/api/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if(!res.ok){ errorEl.textContent = data.error || "Не удалось войти."; return; }
+    currentUser = data.profile;
+    await showProfile(currentUser);
+  } catch(e){
+    errorEl.textContent = "Сервер недоступен. Проверь, что Node.js-сервер запущен.";
+  }
+});
+
+document.getElementById("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+  const errorEl = document.getElementById("registerError");
+  errorEl.textContent = "";
+  try{
+    const res = await fetch("/api/register", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if(!res.ok){ errorEl.textContent = data.error || "Не удалось зарегистрироваться."; return; }
+    currentUser = data.profile;
+    await showProfile(currentUser);
+  } catch(e){
+    errorEl.textContent = "Сервер недоступен. Проверь, что Node.js-сервер запущен.";
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  try{ await fetch("/api/logout", { method: "POST" }); } catch(e){}
+  currentUser = null;
+  showAuthForms();
+});
+
+function showAchievementToast(title){
+  const toast = document.createElement("div");
+  toast.className = "achv-toast";
+  toast.textContent = "🏆 Новое достижение: " + title;
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add("show"));
+  setTimeout(() => {
+    toast.classList.remove("show");
+    setTimeout(() => toast.remove(), 400);
+  }, 3500);
+}
+
+async function recordProgress(){
+  try{
+    const res = await fetch("/api/progress", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject: selectedSubject })
+    });
+    if(!res.ok) return; // не авторизован — просто не копим прогресс молча
+    const data = await res.json();
+    currentUser = data.profile;
+    (data.newAchievements || []).forEach(a => showAchievementToast(a.title));
+  } catch(e){ /* тихо игнорируем — прогресс не критичен для работы чата */ }
+}
+
+refreshAccountView();
+</script>
+</body>
+</html>
